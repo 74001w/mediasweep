@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0A0F1E" />
+  <title>MediaSweep — Clean Your Storage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     TOAST NOTIFICATION
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     LOADING OVERLAY
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="loading-overlay" class="loading-overlay hidden">
+  <div class="loading-spinner"></div>
+  <p id="loading-text">Loading…</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SCREEN 1 — SPLASH
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-splash" class="screen active">
+  <div class="splash-bg"></div>
+  <div class="splash-content">
+    <div class="splash-icon">
+      <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="56" height="56" rx="16" fill="url(#grad1)"/>
+        <path d="M12 36L20 26l6 8 8-12 10 14H12Z" fill="white" opacity="0.9"/>
+        <circle cx="38" cy="20" r="4" fill="white" opacity="0.9"/>
+        <path d="M28 42l6-6m-6 6l-6-6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="grad1" x1="0" y1="0" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#2563EB"/>
+            <stop offset="1" stop-color="#7C3AED"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <h1 class="splash-title">MediaSweep</h1>
+    <p class="splash-tagline">Clean Your Storage in Minutes</p>
+    <p class="splash-desc">Organize photos, videos, screenshots, and duplicates automatically — reclaim gigabytes without losing what matters.</p>
+    <button class="btn-primary btn-lg" onclick="navigate('login')">Get Started →</button>
+    <p class="splash-footer">Secure · Fast · Easy Cleanup</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SCREEN 2 — LOGIN
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-login" class="screen">
+  <div class="login-layout">
+    <div class="login-header">
+      <div class="logo-sm">
+        <svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="url(#g2)"/><path d="M6 22L12 14l4 5 5-7 5 9H6Z" fill="white" opacity="0.9"/><defs><linearGradient id="g2" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#2563EB"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs></svg>
+      </div>
+      <span class="logo-text-sm">MediaSweep</span>
+    </div>
+
+    <h2 class="login-title">Sign in to your account</h2>
+    <p class="login-sub">Use a demo account below to explore the app</p>
+
+    <!-- Demo Account Cards -->
+    <div class="demo-cards">
+      <button class="demo-card" onclick="demoLogin('alex')" aria-label="Sign in as Alex Johnson">
+        <div class="demo-avatar" style="background:#2563EB">AJ</div>
+        <div class="demo-info">
+          <strong>Alex Johnson</strong>
+          <span>128 GB device — nearly full</span>
+          <span class="demo-badge badge-red">Heavy User</span>
+        </div>
+        <div class="demo-arrow">→</div>
+      </button>
+
+      <button class="demo-card" onclick="demoLogin('sam')" aria-label="Sign in as Sam Rivera">
+        <div class="demo-avatar" style="background:#16A34A">SR</div>
+        <div class="demo-info">
+          <strong>Sam Rivera</strong>
+          <span>64 GB device — 70% used</span>
+          <span class="demo-badge badge-green">Casual User</span>
+        </div>
+        <div class="demo-arrow">→</div>
+      </button>
+    </div>
+
+    <div class="login-divider"><span>or sign in manually</span></div>
+
+    <!-- Manual Login Form -->
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="email-input">Email</label>
+        <input type="email" id="email-input" placeholder="alex@demo.com" autocomplete="email" required />
+      </div>
+      <div class="form-group">
+        <label for="password-input">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="password-input" placeholder="demo123" autocomplete="current-password" required />
+          <button type="button" class="toggle-pw" onclick="togglePassword()" aria-label="Toggle password visibility">👁</button>
+        </div>
+      </div>
+      <div id="login-error" class="error-msg hidden"></div>
+      <button type="submit" class="btn-primary btn-full">Sign In</button>
+    </form>
+
+    <p class="hint-text">Demo credentials: <br/>alex@demo.com / demo123 &nbsp;|&nbsp; sam@demo.com / demo456</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SCREEN 3 — SCANNING
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-scanning" class="screen">
+  <div class="scan-layout">
+    <div class="scan-ring">
+      <div class="scan-spinner"></div>
+      <div class="scan-icon-center">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 9l3-3 3 3M6 6v12M21 15l-3 3-3-3M18 18V6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <h2 class="scan-title">Scanning Your Media</h2>
+    <p class="scan-sub" id="scan-status">Analyzing photos &amp; videos…</p>
+    <div class="scan-bar-wrap">
+      <div class="scan-bar"><div class="scan-fill" id="scan-fill"></div></div>
+      <span id="scan-pct">0%</span>
+    </div>
+    <ul class="scan-steps" id="scan-steps"></ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SCREEN 4 — DASHBOARD (HOME)
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-dashboard" class="screen with-nav">
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <div class="avatar-circle" id="dash-avatar"></div>
+      <div>
+        <p class="greeting" id="dash-greeting">Good morning</p>
+        <p class="username" id="dash-name">Loading…</p>
+      </div>
+    </div>
+    <button class="icon-btn" onclick="navigate('profile')" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="2"/><path d="M12 2v2m0 4v12M8 8H4m4 0a4 4 0 018 0m0 0h4"/></svg>
+    </button>
+  </header>
+
+  <div class="screen-scroll">
+    <!-- Storage card -->
+    <div class="storage-card">
+      <div class="storage-header">
+        <span class="storage-label">Device Storage</span>
+        <span class="storage-numbers" id="storage-nums">–</span>
+      </div>
+      <div class="storage-bar-outer">
+        <div class="storage-bar-inner" id="storage-bar"></div>
+      </div>
+      <div class="storage-footer">
+        <span class="free-badge" id="free-badge">Calculating…</span>
+        <span class="freeable" id="freeable">–</span>
+      </div>
+    </div>
+
+    <!-- Quick Cleanup -->
+    <section class="section">
+      <h3 class="section-title">Quick Cleanup</h3>
+      <div class="cleanup-list" id="cleanup-list">
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+      </div>
+    </section>
+
+    <!-- Media by Age -->
+    <section class="section">
+      <h3 class="section-title">Media by Age</h3>
+      <div class="age-list" id="age-list">
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+      </div>
+    </section>
+
+    <!-- Lifetime savings -->
+    <div class="savings-banner" id="savings-banner" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <div>
+        <strong id="savings-title">–</strong>
+        <span id="savings-sub">freed lifetime</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="dashboard" onclick="navigate('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-btn" data-tab="cleanup" onclick="navigate('group', {type:'duplicates'})">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      <span>Cleanup</span>
+    </button>
+    <button class="nav-btn" data-tab="search" onclick="navigate('search')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <span>Search</span>
+    </button>
+    <button class="nav-btn" data-tab="albums" onclick="navigate('albums')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      <span>Albums</span>
+    </button>
+    <button class="nav-btn" data-tab="profile" onclick="navigate('profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SCREEN 5 — MEDIA GROUP (Duplicates / Large Videos / Screenshots / etc.)
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-group" class="screen with-nav">
+  <header class="top-bar">
+    <button class="back-btn" onclick="navigate('dashboard')" aria-label="Back">←</button>
+    <h2 class="top-bar-title" id="group-title">Group</h2>
+    <button class="text-btn" id="group-select-all" onclick="toggleSelectAll()">Select All</button>
+  </header>
+
+  <div class="group-summary" id="group-summary">
+    <span id="group-count">–</span>
+    <span class="summary-sep">·</span>
+    <span id="group-size">–</span>
+  </div>
+
+  <div class="screen-scroll" style="padding-top:0">
+    <div class="media-grid" id="media-grid"></div>
+  </div>
+
+  <!-- Floating delete bar -->
+  <div class="delete-bar hidden" id="delete-bar">
+    <span id="delete-count-label">0 selected</span>
+    <button class="btn-danger" onclick="bulkDelete()" id="delete-btn">Delete</button>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn" onclick="navigate('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Home</span></button>
+    <button class="nav-btn active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Cleanup</span></button>
+    <button class="nav-btn" onclick="navigate('search')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span>Search</span></button>
+    <button class="nav-btn" onclick="navigate('albums')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span>Albums</span></button>
+    <button class="nav-btn" onclick="navigate('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SCREEN 6 — MEDIA PREVIEW
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-preview" class="screen">
+  <header class="top-bar">
+    <button class="back-btn" onclick="history.back()" aria-label="Back">←</button>
+    <h2 class="top-bar-title">Preview</h2>
+    <button class="icon-btn" id="preview-delete-btn" onclick="deletePreviewFile()" aria-label="Delete">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+    </button>
+  </header>
+
+  <div class="preview-layout">
+    <div class="preview-thumb" id="preview-thumb">
+      <div class="preview-icon-overlay" id="preview-play-icon"></div>
+    </div>
+
+    <div class="preview-meta">
+      <div class="meta-row"><span class="meta-label">Filename</span><span class="meta-val" id="prev-name">–</span></div>
+      <div class="meta-row"><span class="meta-label">File Size</span><span class="meta-val" id="prev-size">–</span></div>
+      <div class="meta-row"><span class="meta-label">Source</span><span class="meta-val" id="prev-source">–</span></div>
+      <div class="meta-row"><span class="meta-label">Date</span><span class="meta-val" id="prev-date">–</span></div>
+    </div>
+
+    <div class="tag-section">
+      <div class="tag-list" id="prev-tags"></div>
+      <button class="btn-outline btn-sm" onclick="addTagPrompt()">+ Add Tag</button>
+    </div>
+
+    <div class="preview-actions">
+      <button class="btn-outline btn-lg" onclick="navigate('group', currentGroupContext)">← Keep</button>
+      <button class="btn-danger btn-lg" onclick="deletePreviewFile()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SCREEN 7 — SEARCH
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-search" class="screen with-nav">
+  <header class="top-bar">
+    <h2 class="top-bar-title">Search Media</h2>
+  </header>
+
+  <div class="screen-scroll" style="padding-top:0.5rem">
+    <div class="search-bar-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="search" id="search-input" class="search-input" placeholder="Search filenames, tags…" oninput="debounceSearch()" />
+    </div>
+
+    <div class="filter-panel">
+      <h4 class="filter-heading">Source</h4>
+      <div class="chip-group" id="source-chips">
+        <button class="chip" data-val="camera"     onclick="toggleChip(this,'source')">Camera</button>
+        <button class="chip" data-val="screenshot" onclick="toggleChip(this,'source')">Screenshots</button>
+        <button class="chip" data-val="download"   onclick="toggleChip(this,'source')">Downloads</button>
+        <button class="chip" data-val="recorded"   onclick="toggleChip(this,'source')">Recorded</button>
+        <button class="chip" data-val="saved"      onclick="toggleChip(this,'source')">Saved Videos</button>
+      </div>
+
+      <h4 class="filter-heading">Date Range</h4>
+      <div class="chip-group" id="date-chips">
+        <button class="chip" data-val="week"  onclick="toggleChip(this,'date')">Last Week</button>
+        <button class="chip" data-val="month" onclick="toggleChip(this,'date')">Last Month</button>
+        <button class="chip" data-val="year"  onclick="toggleChip(this,'date')">Over 1 Year</button>
+      </div>
+
+      <h4 class="filter-heading">Tags</h4>
+      <div class="chip-group" id="tag-chips">
+        <button class="chip" data-val="Work"     onclick="toggleChip(this,'tag')">Work</button>
+        <button class="chip" data-val="Personal" onclick="toggleChip(this,'tag')">Personal</button>
+        <button class="chip" data-val="Travel"   onclick="toggleChip(this,'tag')">Travel</button>
+        <button class="chip" data-val="Family"   onclick="toggleChip(this,'tag')">Family</button>
+        <button class="chip" data-val="Receipts" onclick="toggleChip(this,'tag')">Receipts</button>
+      </div>
+
+      <button class="btn-primary btn-full" onclick="runSearch()">Apply Filters</button>
+    </div>
+
+    <div class="search-results" id="search-results">
+      <p class="empty-hint">Search above or apply filters to find media.</p>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn" onclick="navigate('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Home</span></button>
+    <button class="nav-btn" onclick="navigate('group', {type:'duplicates'})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Cleanup</span></button>
+    <button class="nav-btn active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span>Search</span></button>
+    <button class="nav-btn" onclick="navigate('albums')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span>Albums</span></button>
+    <button class="nav-btn" onclick="navigate('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SCREEN 8 — ALBUMS
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-albums" class="screen with-nav">
+  <header class="top-bar">
+    <h2 class="top-bar-title">Albums</h2>
+    <button class="btn-outline btn-sm" onclick="createAlbumPrompt()">+ New</button>
+  </header>
+  <div class="screen-scroll" style="padding-top:0.5rem">
+    <div class="album-grid" id="album-grid">
+      <div class="skeleton-row"></div>
+    </div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn" onclick="navigate('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Home</span></button>
+    <button class="nav-btn" onclick="navigate('group', {type:'duplicates'})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Cleanup</span></button>
+    <button class="nav-btn" onclick="navigate('search')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span>Search</span></button>
+    <button class="nav-btn active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span>Albums</span></button>
+    <button class="nav-btn" onclick="navigate('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SCREEN 9 — SECURE FOLDER
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-secure" class="screen">
+  <header class="top-bar">
+    <button class="back-btn" onclick="navigate('albums')" aria-label="Back">←</button>
+    <h2 class="top-bar-title">Secure Folder</h2>
+  </header>
+  <div class="secure-layout">
+    <div class="lock-icon">🔒</div>
+    <h3 class="secure-title">Enter Passcode</h3>
+    <p class="secure-sub">Default passcode: <strong>1234</strong></p>
+    <div class="passcode-dots" id="passcode-dots">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+    <div class="numpad" id="numpad"></div>
+    <div id="secure-error" class="error-msg hidden">Incorrect passcode</div>
+    <div class="secure-stats hidden" id="secure-stats">
+      <div class="secure-stat"><span class="stat-num" id="hidden-photos">–</span><span class="stat-label">Hidden Photos</span></div>
+      <div class="secure-stat"><span class="stat-num" id="hidden-videos">–</span><span class="stat-label">Hidden Videos</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SCREEN 10 — PROFILE
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-profile" class="screen with-nav">
+  <header class="top-bar">
+    <h2 class="top-bar-title">Profile</h2>
+    <button class="text-btn text-danger" onclick="logout()">Sign Out</button>
+  </header>
+  <div class="screen-scroll" style="padding-top:0.5rem">
+    <div class="profile-card">
+      <div class="profile-avatar" id="profile-avatar"></div>
+      <h3 id="profile-name">–</h3>
+      <p id="profile-email" class="profile-email">–</p>
+    </div>
+
+    <section class="section">
+      <h3 class="section-title">Storage Savings</h3>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-big" id="stat-freed">–</span>
+          <span class="stat-label">Total Freed</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-big" id="stat-files">–</span>
+          <span class="stat-label">Files Deleted</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-big" id="stat-sessions">–</span>
+          <span class="stat-label">Cleanups Done</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h3 class="section-title">Settings</h3>
+      <div class="settings-list">
+        <div class="setting-row">
+          <div><strong>Cleanup Reminders</strong><p>Get notified when storage is low</p></div>
+          <label class="toggle"><input type="checkbox" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div><strong>Auto-detect Duplicates</strong><p>Scan for duplicates on open</p></div>
+          <label class="toggle"><input type="checkbox" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div><strong>Dark Mode</strong><p>Switch to dark interface</p></div>
+          <label class="toggle" id="dark-toggle"><input type="checkbox" id="dark-mode-cb" onchange="toggleDark(this)" /><span class="slider"></span></label>
+        </div>
+        <button class="setting-row-btn" onclick="navigate('secure')">
+          <div><strong>Secure Folder</strong><p>Access passcode-protected vault</p></div>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="app-version">MediaSweep v1.0.0 — Built with ❤️ for Pursuit</div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn" onclick="navigate('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Home</span></button>
+    <button class="nav-btn" onclick="navigate('group', {type:'duplicates'})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Cleanup</span></button>
+    <button class="nav-btn" onclick="navigate('search')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span>Search</span></button>
+    <button class="nav-btn" onclick="navigate('albums')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span>Albums</span></button>
+    <button class="nav-btn active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SCREEN 11 — CLEANUP SUCCESS
+════════════════════════════════════════════════════════════════════════════ -->
+<div id="screen-success" class="screen">
+  <div class="success-layout">
+    <div class="success-ring">
+      <svg viewBox="0 0 80 80" fill="none">
+        <circle cx="40" cy="40" r="36" stroke="#16A34A" stroke-width="3" opacity="0.3"/>
+        <circle cx="40" cy="40" r="36" stroke="#16A34A" stroke-width="3"
+                stroke-dasharray="226" stroke-dashoffset="226"
+                class="success-circle-anim" id="success-circle"/>
+        <path d="M24 40l10 10 22-22" stroke="#16A34A" stroke-width="3"
+              stroke-linecap="round" stroke-linejoin="round" class="check-anim"/>
+      </svg>
+    </div>
+    <h2 class="success-title">Cleanup Complete! 🎉</h2>
+    <p class="success-freed" id="success-freed">–</p>
+    <p class="success-count" id="success-count">– files removed</p>
+    <p class="success-sub">Your device runs smoother now.</p>
+
+    <div class="success-btns">
+      <button class="btn-outline" id="undo-btn" onclick="undoDelete()">↩ Undo Delete</button>
+      <button class="btn-primary" onclick="navigate('dashboard')">Back to Dashboard</button>
+    </div>
+    <div class="undo-countdown hidden" id="undo-countdown">Undo available for <span id="undo-secs">30</span>s</div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

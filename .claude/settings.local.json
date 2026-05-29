@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(psql -U rob -l)",
+      "Bash(brew services *)",
+      "Bash(psql -U rob -d postgres -l)",
+      "Bash(psql postgres *)",
+      "Bash(PGPASSWORD='FgO02041961&' psql -U rob -d postgres -c '\\\\l')",
+      "Bash(PGPASSWORD='FgO02041961&' psql -U rob -d mediasweep -c '\\\\dt')"
+    ]
+  }
+}
